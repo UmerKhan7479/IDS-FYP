@@ -1,0 +1,265 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SOC Design Tokens — CSS Custom Properties
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --soc-bg:            #0B0D11;
+  --soc-surface:       #111318;
+  --soc-elevated:      #181C23;
+  --soc-border:        #232731;
+  --soc-muted:         #5A6070;
+  --soc-text:          #E2E8F0;
+  --critical:          #E74C3C;
+  --warning:           #F1C40F;
+  --success:           #2ECC71;
+  --accent:            #3498DB;
+
+  /* ── Fluid Typography ────────────────────────────────────────────────── */
+  --fs-xs:   clamp(10px, 1.2vw + 7px, 11px);
+  --fs-sm:   clamp(11px, 1.3vw + 8px, 13px);
+  --fs-base: clamp(12px, 1.5vw + 9px, 14px);
+  --fs-kpi:  clamp(20px, 2vw   + 12px, 30px);
+
+  /* ── Spacing rhythm ──────────────────────────────────────────────────── */
+  --space-page: clamp(16px, 3vw, 32px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Global Reset & Base
+   ═══════════════════════════════════════════════════════════════════════════ */
+html, body, #root {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--soc-bg);
+  color: var(--soc-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Scrollbar — SOC dark
+   ═══════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb  { background: var(--soc-border); border-radius: 8px; }
+::-webkit-scrollbar-track  { background: transparent; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CSS Grid — Dashboard Layouts
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* CSS Grid for dashboards now handled by explicit Tailwind classes (e.g. grid-cols-[1fr_320px]) */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Fluid font-size utility classes
+   ═══════════════════════════════════════════════════════════════════════════ */
+.text-fluid-xs   { font-size: var(--fs-xs); }
+.text-fluid-sm   { font-size: var(--fs-sm); }
+.text-fluid-base { font-size: var(--fs-base); }
+.text-fluid-kpi  { font-size: var(--fs-kpi); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Camera Feed — scanline / live dot animations
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes scan {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(500%); }
+}
+.scanline { animation: scan 4.5s linear infinite; }
+
+@keyframes livedot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.5); }
+  50%       { box-shadow: 0 0 0 6px rgba(231,76,60,0); }
+}
+.live-dot { animation: livedot 1.6s ease-in-out infinite; }
+
+/* ── Critical camera card ring pulse ────────────────────────────────────── */
+@keyframes pulse-critical {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0); }
+  50%       { box-shadow: 0 0 18px 2px rgba(231,76,60,0.30); }
+}
+.ring-pulse-critical {
+  animation: pulse-critical 2.4s ease-in-out infinite;
+}
+
+/* ── Warning camera card glow ───────────────────────────────────────────── */
+@keyframes glow-warning {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(241,196,15,0); }
+  50%       { box-shadow: 0 0 14px 1px rgba(241,196,15,0.20); }
+}
+.ring-glow-warning {
+  animation: glow-warning 3s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Sidebar Drawer
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sidebar-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 240px;
+  background: var(--soc-surface);
+  border-right: 1px solid var(--soc-border);
+  transform: translateX(-100%);
+  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-drawer.open {
+  transform: translateX(0);
+}
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+.sidebar-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Bottom Sheet — Mobile Event Feed
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  background: var(--soc-surface);
+  border-top: 1px solid var(--soc-border);
+  border-radius: 14px 14px 0 0;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+}
+.bottom-sheet.open {
+  transform: translateY(0);
+}
+.bottom-sheet-handle {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 34;
+  height: 48px;
+  background: var(--soc-surface);
+  border-top: 1px solid var(--soc-border);
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 8px;
+  transition: background 200ms ease;
+}
+.bottom-sheet-handle:hover {
+  background: var(--soc-elevated);
+}
+.bottom-sheet-handle .handle-bar {
+  width: 36px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--soc-border);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Range Input — Dark SOC / Evidence Modal
+   ═══════════════════════════════════════════════════════════════════════════ */
+input[type="range"] {
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--soc-border);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--critical);
+  border: 2px solid var(--soc-bg);
+  box-shadow: 0 0 6px rgba(231,76,60,0.4);
+  cursor: pointer;
+  margin-top: -5px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Hover micro-interactions
+   ═══════════════════════════════════════════════════════════════════════════ */
+.event-item-hover {
+  transition: background 150ms ease, border-color 150ms ease;
+  border-left: 2px solid transparent;
+}
+.event-item-hover:hover {
+  background: var(--soc-elevated);
+  border-left-color: var(--critical);
+}
+
+/* ── Table row hover ─────────────────────────────────────────────────────── */
+.soc-row-hover {
+  transition: background 120ms ease;
+}
+.soc-row-hover:hover {
+  background: rgba(35, 39, 49, 0.6);
+}
+
+/* ── Card hover lift ─────────────────────────────────────────────────────── */
+.soc-card-hover {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.soc-card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Accessibility — focus ring
+   ═══════════════════════════════════════════════════════════════════════════ */
+:focus-visible {
+  outline: 2px solid var(--critical);
+  outline-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Landing Hero Animations
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-15px); }
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.text-outline {
+  -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.35);
+  color: transparent;
+}
